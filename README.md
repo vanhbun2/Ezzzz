@@ -1,3 +1,4 @@
+-- Vanh - Script tổng hợp (không phiên bản)
 local cloneref = cloneref or function(o) return o end
 local function GS(n) return cloneref(game:GetService(n)) end
 
@@ -1389,6 +1390,9 @@ function EL.Slider(host, cfg)
 		if fire ~= false and (changed or fire == true) then E._Fire(E.Value) end
 	end
 	E.SetValue = E.Set
+
+
+
 	function E:GetValue() return E.Value end
 	E.Get = E.GetValue
 	function E:SetMin(m)
@@ -2656,6 +2660,12 @@ local forwardServerHop, forwardApplyGraphics, forwardRefreshTp, forwardTpIsland,
 local forwardSaveCfg, forwardLoadCfg, forwardExportCfg, forwardImportCfg, forwardResetCfg, forwardJoinJob, forwardRejoinNow
 local forwardTpToPlayer, forwardRefreshPlayers, installSilentHook, computeCamlockTarget
 
+--[[ =============================================================================
+      VANH :: PERFORMANCE ENGINE
+      Nâng cấp từ RELAX Project - tách từng lớp tối ưu để bật/tắt độc lập:
+      bóng đổ, hạt, post effect, vật liệu, texture, nước, sky, chất lượng render.
+      Mọi thay đổi đều được ghi lại để khôi phục nguyên trạng.
+============================================================================= ]]
 local Gfx = {
 	Flags = {
 		shd = true, ptc = true, pst = true, mat = true,
@@ -3256,6 +3266,7 @@ LT(PlrTab, "Toggle", "esp", { Flag = "ESP", Value = false })
 LT(PlrTab, "Toggle", "esp_hp", { Flag = "ESPHP", Value = true })
 LT(PlrTab, "Color", "esp_color", { Flag = "ESPColor", Value = S.ESPColor })
 
+--[[ ===== VANH :: UI FIX LAG (bật sẵn khi vào game) ===== ]]
 local GfxToggles = {}
 local GFX_MASTER = { "GfxShadows", "GfxParticles", "GfxPost", "GfxMaterials", "GfxWater", "GfxSky", "GfxQuality" }
 
@@ -3295,6 +3306,14 @@ LT(Misc, "Button", "restore_gfx", { Callback = function()
 	W:Notify({ Type = "Success", Title = T("graphics"), Content = T("gfx_restored") })
 end })
 
+--[[ =============================================================================
+      VANH :: MEME SEA MODULE
+      - Bảng thông tin trực tiếp: Level / EXP / Cash / Gems / Race / Power / Quest
+      - HUD kéo-thả trên màn hình
+      - Hồ sơ: đảo, NPC, boss, quái, vật phẩm, hệ thống, nhiệm vụ
+      - Tìm model trong map để dịch chuyển tới đảo / boss
+      Nguồn dữ liệu: Meme Sea - Hồ Sơ Tổng Hợp (Update 4, 01/01/2027)
+============================================================================= ]]
 local SEA_ISLANDS = {
 	{ n = "Floppa Island", lv = 1, d = "Đảo khởi đầu: Quest Board, NPC cửa hàng, 2 quầy Gacha, đổi Race, dịch vụ thuyền." },
 	{ n = "Snow Island", lv = 300, d = "Giga Chad (mở Flash Step), Dancing Banana (nhiệm vụ Race V2)." },
@@ -3442,6 +3461,7 @@ local SEA_QUESTS = {
 	{ lv = 250, t = "Walter Dog (Boss)", c = 1, cash = "$12.500", exp = "150.000 EXP" },
 }
 
+--[[ ==== đọc dữ liệu người chơi trực tiếp từ game ==== ]]
 local SEA_KEYS = {
 	{ k = "Level", a = { "level", "lvl", "levelvalue", "playlevel", "cap" } },
 	{ k = "EXP", a = { "exp", "experience", "expvalue", "xpexp" } },
@@ -3540,6 +3560,7 @@ local function seaFmt(key, v)
 	return tostring(v)
 end
 
+--[[ ==== tìm model trong map để dịch chuyển ==== ]]
 local SeaIndex = { t = 0, map = {} }
 
 local function seaModels()
@@ -3593,6 +3614,7 @@ local function seaTeleport(name)
 	return true
 end
 
+--[[ ==== giao diện tab Meme Sea ==== ]]
 local SEA_ROWS = {
 	{ k = "Level", tk = "sea_level" },
 	{ k = "EXP", tk = "sea_exp" },
@@ -3740,6 +3762,7 @@ end
 LT(Sea, "Paragraph", "sea_quest_list", { Title = T("sea_quest_list"), Content = table.concat(questLines, "\n") })
 LT(Sea, "Paragraph", "sea_note", { Title = T("sea_note"), Content = T("sea_note_desc") })
 
+--[[ ==== HUD trên màn hình ==== ]]
 local seaHudGui, seaHud = nil, nil
 local seaHudRows = {}
 
@@ -3802,7 +3825,7 @@ task.spawn(function()
 		task.wait(0.6)
 	end
 end)
-
+--[[ ===== VANH :: HOME - thong tin phien, nguoi choi, moi truong ===== ]]
 local StatsSvc = GS("Stats")
 local HomeInfo = { Rows = {} }
 local vanhNotifHistory = {}
@@ -4204,6 +4227,7 @@ table.insert(W._cleanups, function()
 	if Music.Sound then pcall(function() Music.Sound:Destroy() end) end
 end)
 
+--[[ ===== VANH :: CHUOT (overlay crosshair + shift lock) ===== ]]
 local Cur = { Enabled = false, Size = 10, Thickness = 2, Transparency = 0, Color = Color3.new(1, 1, 1),
 	Outline = true, Always = false, Rainbow = false, ShiftLock = false, Offset = 1.75 }
 local curGui, curRoot, curDot = nil, nil, nil
@@ -4358,6 +4382,7 @@ table.insert(W._cleanups, function()
 	pcall(function() UIS.MouseBehavior = Enum.MouseBehavior.Default end)
 end)
 
+--[[ ===== VANH :: DANH SACH SERVER (nang cap server hop) ===== ]]
 local ServerState = { List = {}, Pages = 2, MaxPing = 0, Sort = "Ping" }
 local serverListHost = nil
 
@@ -4469,6 +4494,7 @@ Lst(serverListHost, 3)
 if secServerList and secServerList.ElementFrame then serverListHost.LayoutOrder = secServerList.ElementFrame.LayoutOrder + 0.5 end
 serverRenderList()
 
+--[[ ===== VANH :: NANG CAP M-EM-SE (boss theo ten + dang o dao) ===== ]]
 local SEA_BOSS_NAMES = {}
 for _, it in ipairs(SEA_BOSSES) do SEA_BOSS_NAMES[seaNorm(it.n)] = true end
 local SEA_MOB_NAMES = {}
@@ -4752,6 +4778,9 @@ local function installHookImpl()
 	return true
 end
 installSilentHook = installHookImpl
+
+
+--[[ module do hoa cu da duoc thay bang PERFORMANCE ENGINE moi o tren ]]
 
 if VU then
 	Conn(LP.Idled, function()
@@ -5794,6 +5823,7 @@ task.defer(function()
 	if not W.Unloaded then forwardLoadCfg(true) end
 end)
 
+--[[ ==== khoi dong: Fix Lag bat san + quet du lieu game + HUD ==== ]]
 task.defer(function()
 	if W.Unloaded then return end
 	S.FixLag = true
@@ -5801,5 +5831,5 @@ task.defer(function()
 	if fl then pcall(function() fl:Set(true, false) end) end
 	forwardApplyGraphics()
 	pcall(function() seaScan(true) end)
-	W:Notify({ Type = "Success", Title = "Vanh", Content = "Đã tải Vanh! Nhấn RightShift để ẩn/hiện.", Duration = 6 })
+	W:Notify({ Type = "Success", Title = "Vanh", Content = "Đã tải Vanh! Fix Lag bật sẵn, phông chữ đậm đã áp dụng. Nhấn RightShift để ẩn/hiện.", Duration = 6 })
 end)
